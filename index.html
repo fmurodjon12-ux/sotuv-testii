@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mijozlar bilan ishlash testi</title>
+    <style>
+        body { margin:0; font-family: 'Segoe UI', Arial, sans-serif; background: linear-gradient(180deg,#000,#111); color:#fff; text-align:center; min-height: 100vh; }
+        .container { padding:20px; max-width:600px; margin:auto; }
+        h1 { font-size:24px; color: #ffd700; margin-bottom: 10px; }
+        p { color:#ccc; font-size: 16px; }
+        .btn { background:linear-gradient(45deg,#ffd700,#ffb700); color:#000; padding:15px; border:none; width:100%; margin-top:20px; font-size:18px; border-radius:12px; cursor:pointer; font-weight:bold; transition: 0.3s; }
+        .btn:hover { transform: scale(1.02); box-shadow: 0 5px 15px rgba(255, 215, 0, 0.3); }
+        .option { border:1px solid #333; padding:15px; margin:12px 0; border-radius:12px; cursor:pointer; transition:0.3s; text-align: left; background: rgba(255,255,255,0.05); }
+        .option:hover { background:#222; border-color: #ffd700; }
+        .hidden { display:none; }
+        .progress { height:8px; background:#222; margin-bottom:30px; border-radius:10px; overflow: hidden; }
+        .progress-bar { height:100%; background:#ffd700; width:0%; transition: 0.5s; }
+        input { width:100%; padding:15px; margin-top:15px; border-radius:10px; border:1px solid #333; background:#000; color:#fff; box-sizing: border-box; }
+        .loader { font-size:20px; margin-top:50px; color: #ffd700; animation: pulse 1s infinite; }
+        @keyframes pulse { 0% {opacity:0.4;} 50% {opacity:1;} 100% {opacity:0.4;} }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div id="start">
+        <h1>Mijozlar bilan ishlash va savdo darajasini aniqlash</h1>
+        <p>Ushbu test orqali savdo jamoangizning real holatini bilib oling.</p>
+        <button class="btn" onclick="startTest()">Testni boshlash</button>
+    </div>
+
+    <div id="quiz" class="hidden">
+        <div class="progress"><div class="progress-bar" id="bar"></div></div>
+        <h2 id="question" style="font-size: 20px; margin-bottom: 20px;"></h2>
+        <div id="options"></div>
+    </div>
+
+    <div id="loading" class="hidden">
+        <div class="loader">Javoblar tahlil qilinmoqda...</div>
+    </div>
+
+    <div id="result" class="hidden">
+        <h2 id="resultTitle" style="color: #ffd700;"></h2>
+        <p id="resultText"></p>
+        <input id="name" placeholder="Ismingizni kiriting">
+        <input id="phone" placeholder="Telefon raqamingiz" type="tel">
+        <button class="btn" onclick="sendLead()">Natijani mutaxassisga yuborish</button>
+    </div>
+</div>
+
+<script>
+    let current = 0;
+    let score = 0;
+
+    const questions = [
+        {q:"Mijoz bilan muloqotda asosiy e'tibor nimaga qaratiladi?", a:["Mahsulot xususiyatlariga","Mijozning ehtiyojiga","Narxni tushuntirishga"], c:1},
+        {q:"E'tirozlar (obrajeniya) bilan ishlashda birinchi qadam nima?", a:["Darrov javob qaytarish","Mijozni tinglash va tasdiqlash","Chegirma taklif qilish"], c:1},
+        {q:"Savdoni yopish uchun eng samarali usul?", a:["Mijoz qarorini kutish","Keyingi qadamni taklif qilish","Mahsulotni maqtaverish"], c:1},
+        {q:"Mijoz 'Qimmat' desa nima deysiz?", a:["Arzonrog'ini beraman","Qiymatini tushuntiraman","Xafa bo'laman"], c:1},
+        {q:"Muloqotdan so'ng mijoz qayta bog'lanmasa?", a:["Unutaman","Qayta qo'ng'iroq qilib, yordam taklif qilaman","Boshqa mijoz topaman"], c:1}
+    ];
+
+    function startTest(){
+        document.getElementById("start").classList.add("hidden");
+        document.getElementById("quiz").classList.remove("hidden");
+        showQuestion();
+    }
+
+    function showQuestion(){
+        let q = questions[current];
+        document.getElementById("question").innerText = (current + 1) + ". " + q.q;
+        let html = "";
+        q.a.forEach((opt, i) => {
+            html += `<div class="option" onclick="answer(${i})">${opt}</div>`;
+        });
+        document.getElementById("options").innerHTML = html;
+        document.getElementById("bar").style.width = ((current / questions.length) * 100) + "%";
+    }
+
+    function answer(i){
+        if(i === questions[current].c) score++;
+        current++;
+        if(current < questions.length){
+            showQuestion();
+        } else {
+            document.getElementById("quiz").classList.add("hidden");
+            document.getElementById("loading").classList.remove("hidden");
+            setTimeout(() => {
+                document.getElementById("loading").classList.add("hidden");
+                showResult();
+            }, 1500);
+        }
+    }
+
+    function showResult(){
+        document.getElementById("result").classList.remove("hidden");
+        let title = "", text = "";
+        if(score <= 2){
+            title = "Savdo ko'nikmalari past";
+            text = "Sizda savdoni oshirish uchun hali ko'p ishlash kerak. Tizim va texnikalarni o'rganish zarur.";
+        } else if(score <= 4){
+            title = "Yaxshi natija, lekin...";
+            text = "Sizda bazaviy bilimlar bor, biroq professional darajaga chiqish uchun metodikalarni mukammallashtirish kerak.";
+        } else {
+            title = "Siz professional sotuvchisiz!";
+            text = "Natijangiz a'lo! Endi buni yanada avtomatlashtirish va jamoani kuchaytirish haqida o'ylash vaqti keldi.";
+        }
+        document.getElementById("resultTitle").innerText = title;
+        document.getElementById("resultText").innerText = text;
+    }
+
+    function sendLead(){
+        let name = document.getElementById("name").value;
+        let phone = document.getElementById("phone").value;
+        if(!name || !phone) { alert("Iltimos, ma'lumotlarni to'ldiring!"); return; }
+        
+        let msg = `Yangi Mijoz Testi:%0AIsm: ${name}%0ATel: ${phone}%0ANatija: ${score}/${questions.length}`;
+        window.open(`https://t.me/m_fayzullayev01?text=${msg}`);
+    }
+</script>
+</body>
+</html>
